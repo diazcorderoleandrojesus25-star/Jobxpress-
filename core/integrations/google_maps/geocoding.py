@@ -8,7 +8,7 @@ from django.conf import settings
 
 
 GEOCODING_ENDPOINT = "https://maps.googleapis.com/maps/api/geocode/json"
-ALLOWED_LOCATION_TYPES = {"ROOFTOP", "RANGE_INTERPOLATED"}
+ALLOWED_LOCATION_TYPES = {"ROOFTOP", "RANGE_INTERPOLATED", "GEOMETRIC_CENTER"}
 
 
 class GoogleMapsConfigError(Exception):
@@ -32,11 +32,7 @@ def _is_specific_address(result: dict) -> bool:
     if (geometry.get("location_type") or "") not in ALLOWED_LOCATION_TYPES:
         return False
 
-    types = result.get("types") or []
-    if "route" in types and not _has_component(result, "street_number"):
-        return False
-
-    return _has_component(result, "route") and _has_component(result, "street_number")
+    return _has_component(result, "route")
 
 
 def geocode_address(address: str, country_code: str = "CO", timeout: int = 10) -> dict | None:

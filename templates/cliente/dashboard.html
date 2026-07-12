@@ -11,9 +11,15 @@
 </head>
 <body class="cliente-layout-page cliente-dashboard-page">
 
-<header class="navbar">
-   <div class="logo">
-        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress">
+<!-- Hamburger toggle -->
+<button class="hamburger-toggle" id="hamburgerToggle" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+</button>
+<div class="navbar-overlay" id="navbarOverlay"></div>
+
+<header class="navbar" id="sidebarNavbar">
+    <div class="logo">
+        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;">
     </div>
     <nav class="nav-links">
         <a href="/cliente/home">Inicio</a>
@@ -24,6 +30,31 @@
         <form id="logout-form" action="/logout" method="post" style="display:none;">{% csrf_token %}</form>
     </nav>
 </header>
+
+<script>
+(function(){
+    const btn=document.getElementById('hamburgerToggle'),
+          nav=document.getElementById('sidebarNavbar'),
+          ov=document.getElementById('navbarOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
+</script>
 
 <main class="main-content">
 
@@ -63,11 +94,6 @@
         </article>
 
         <article class="card stat-card stat-card-warm">
-            <div class="card-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20 7 9 18l-5-5"></path>
-                </svg>
-            </div>
             <div class="card-info">
                 <h3>Completadas</h3>
                 <p class="number">{{ completadas }}</p>

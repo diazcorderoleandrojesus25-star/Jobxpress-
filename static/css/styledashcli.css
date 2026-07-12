@@ -1,3 +1,16 @@
+/* ================================
+   JOBXPRESS - CLIENTE DASHBOARD
+   Legacy file — global styles (body, navbar, nav-links, logo)
+   are now handled by cliente.css (glassmorphism sidebar design).
+   Only dashboard-specific overrides remain here.
+
+   NOTE: This file loads BEFORE cliente.css on dashboard pages.
+   The .card, .card-info, .recent-table styles here apply to the dashboard
+   because cliente.css only targets .contenedor .card (higher specificity
+   scoped to service/historial pages). The .btn-primary gradient here is
+   overridden by cliente.css's version on pages loading both.
+   ================================ */
+
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
 :root {
@@ -12,102 +25,6 @@
   --soft: #f1efe9;
 }
 
-/* ===== RESET ===== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Roboto', sans-serif;
-  background: radial-gradient(circle at top left, #efece6 0%, var(--bg) 40%, #f9f7f3 100%);
-  color: var(--ink);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* ===== NAVBAR ===== */
-.navbar {
-  background-color: #2d3748;
-  color: #f7fafc;
-  padding: 1rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  animation: slideDown 0.8s cubic-bezier(0.68,-0.55,0.265,1.55) forwards;
-  transform: translateY(-100%);
-}
-
-@keyframes slideDown {
-  0% { transform: translateY(-100%); }
-  60% { transform: translateY(10px); }
-  100% { transform: translateY(0); }
-}
-
-.logo {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #f7fafc;
-  animation: logoPulse 2s ease-in-out infinite;
-}
-
-@keyframes logoPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.02); }
-}
-
-.nav-links {
-  display: flex;
-  list-style: none;
-  gap: 2rem;
-}
-
-.nav-links a {
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  font-weight: 500;
-  color: #f7fafc;
-  text-decoration: none;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.nav-links a::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  background: rgba(255,255,255,0.2);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.6s ease, height 0.6s ease;
-}
-
-.nav-links a:hover::before {
-  width: 300px;
-  height: 300px;
-}
-
-.nav-links a:hover {
-  background-color: var(--accent-2);
-  color: var(--ink);
-  transform: translateY(-2px) scale(1.05);
-}
-
 /* ===== DASHBOARD CONTENT ===== */
 .main-content {
   max-width: 1200px;
@@ -116,13 +33,143 @@ body {
   background-color: var(--surface);
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  animation: fadeInUp 0.8s ease forwards;
 }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ===== DASHBOARD HEADER ELEMENTS ===== */
+.dashboard-eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color3, #6f9c95);
+  margin-bottom: 8px;
 }
+
+.hero-panel {
+  background: linear-gradient(135deg, var(--color3, #6f9c95), var(--color4, #29435a));
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: #fff;
+  text-align: center;
+  min-width: 180px;
+  box-shadow: 0 8px 24px rgba(41,67,90,0.2);
+}
+
+.hero-panel-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+.hero-panel strong {
+  display: block;
+  font-size: 2rem;
+  margin: 4px 0;
+}
+
+.hero-panel p {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+
+.hero-panel-action {
+  background: #fff !important;
+  color: var(--color4, #29435a) !important;
+  padding: 0.5rem 1.2rem !important;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.hero-panel-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hero-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(111,156,149,0.12);
+  color: var(--color4, #29435a);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid rgba(111,156,149,0.25);
+}
+
+.section-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color3, #6f9c95);
+  margin-bottom: 4px;
+}
+
+.card-accent {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(111,156,149,0.12);
+  color: var(--color3, #6f9c95);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-card .card-icon {
+  flex-shrink: 0;
+}
+
+.stat-card .card-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke: var(--color3, #6f9c95);
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.trend.positive {
+  color: #2e7d32;
+}
+
+.trend.negative {
+  color: #c62828;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.status-pending { background: rgba(255,193,7,0.15); color: #856404; }
+.status-done { background: rgba(37,211,102,0.15); color: #155724; }
+.status-cancelled { background: rgba(217,122,108,0.15); color: #8a3f35; }
+.status-progress { background: rgba(111,156,149,0.15); color: var(--color4, #29435a); }
+.status-neutral { background: rgba(0,0,0,0.05); color: #666; }
+
+
 
 /* ===== HEADER ===== */
 .dashboard-header {
@@ -135,7 +182,7 @@ body {
 }
 
 .dashboard-header h1 {
-  color: var(--accent);
+  color: var(--color4, #29435a);
   font-size: 2rem;
   font-weight: 700;
 }
@@ -170,13 +217,13 @@ body {
 
 .card-icon {
   font-size: 2rem;
-  color: var(--accent);
+  color: var(--color4, #29435a);
   margin-bottom: 1rem;
 }
 
 .card-info h3 {
   font-size: 1.2rem;
-  color: var(--accent);
+  color: var(--color4, #29435a);
 }
 
 .card-info .number {
@@ -208,11 +255,11 @@ body {
 }
 
 .recent-header h2 {
-  color: var(--accent);
+  color: var(--color4, #29435a);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent), #38a169);
+  background: linear-gradient(135deg, var(--color3, #6f9c95), var(--color4, #29435a));
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: 10px;
@@ -221,7 +268,8 @@ body {
 }
 
 .btn-primary:hover {
-  background: #2f855a;
+  background: linear-gradient(135deg, var(--color4, #29435a), var(--color3, #6f9c95));
+  transform: translateY(-1px);
 }
 
 .recent-table table {
@@ -230,7 +278,7 @@ body {
 }
 
 .recent-table th {
-  background: #2f855a;
+  background: var(--color4, #29435a);
   color: #fff;
   text-align: left;
   padding: 0.75rem;
@@ -287,7 +335,7 @@ body {
 }
 
 .chart-wrapper h2 {
-  color: var(--accent);
+  color: var(--color4, #29435a);
   margin-bottom: 1rem;
 }
 

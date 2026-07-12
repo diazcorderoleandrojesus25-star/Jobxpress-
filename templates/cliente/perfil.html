@@ -19,10 +19,16 @@
 
 <body class="cliente-layout-page cliente-perfil-page">
 
+<!-- Hamburger toggle -->
+<button class="hamburger-toggle" id="hamburgerToggle" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+</button>
+<div class="navbar-overlay" id="navbarOverlay"></div>
+
 <!-- NAVBAR -->
-<header class="navbar">
+<header class="navbar" id="sidebarNavbar">
     <div class="logo">
-        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress">
+        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;">
     </div>
 
     <nav class="nav-links">
@@ -38,6 +44,31 @@
         <form id="logout-form" action="/logout" method="post" style="display:none;">{% csrf_token %}</form>
     </nav>
 </header>
+
+<script>
+(function(){
+    const btn=document.getElementById('hamburgerToggle'),
+          nav=document.getElementById('sidebarNavbar'),
+          ov=document.getElementById('navbarOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
+</script>
 
 <!-- PERFIL -->
 <main class="perfil">
@@ -75,22 +106,33 @@
     <div class="modal">
 
         <h3>Editar Perfil</h3>
+        <p class="modal-subtitle">Actualiza tu información personal</p>
 
         <!-- FORMULARIO QUE ENVÍA AL BACKEND -->
         <form action="/cliente/perfil/actualizar" method="post" id="formPerfilCliente">
             {% csrf_token %}
 
-            <label>{{ usuario.nombre }}</label>
-            <input type="text" name="nombre" id="nombreInput" required>
+            <div class="form-grid">
+                <div>
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" id="nombreInput" required>
+                </div>
 
-            <label>Email</label>
-            <input type="email" name="email" id="emailInput" required>
+                <div>
+                    <label>Email</label>
+                    <input type="email" name="email" id="emailInput" required>
+                </div>
 
-            <label>Teléfono</label>
-            <input type="text" name="telefono" id="telInput" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" autocomplete="tel" required>
+                <div>
+                    <label>Teléfono</label>
+                    <input type="text" name="telefono" id="telInput" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" autocomplete="tel" required>
+                </div>
 
-            <label>Dirección</label>
-            <input type="text" name="direccion" id="dirInput" maxlength="120" autocomplete="street-address" placeholder="Ej: Calle 45 #12-30" required>
+                <div>
+                    <label>Dirección</label>
+                    <input type="text" name="direccion" id="dirInput" maxlength="120" autocomplete="street-address" placeholder="Ej: Calle 45 #12-30" required>
+                </div>
+            </div>
 
             <div class="acciones">
                 <button type="submit">Guardar cambios</button>

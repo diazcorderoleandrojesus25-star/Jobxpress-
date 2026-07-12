@@ -45,9 +45,9 @@ from ..pdf_utils import build_report_with_stats, build_simple_report
 
 PASSWORD_REGEX = re.compile(r"^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$")
 PHONE_REGEX = re.compile(r"^\d{10}$")
-ADDRESS_ALLOWED_REGEX = re.compile(r"^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ#.,\-/\s]+$")
+ADDRESS_ALLOWED_REGEX = re.compile(r"^[A-Za-z0-9\u00C0-\u024F#.,\-/\s]+$")
 ADDRESS_PREFIX_REGEX = re.compile(
-    r"\b(calle|cl|carrera|cra|cr|avenida|av|diagonal|dg|transversal|tv|autopista|ap|via|vereda|manzana|mz)\b",
+    r"\b(calle|cl|carrera|cra|cr|avenida|av|diagonal|dg|transversal|tv|autopista|ap|via|vereda|manzana|mz|no|num|#)\b",
     re.IGNORECASE,
 )
 
@@ -91,15 +91,12 @@ def _media_url(path: str | None) -> str:
 
 def _is_valid_address(value: str | None) -> bool:
     address = _normalize_address(value)
-    if len(address) < 8 or len(address) > 120:
+    if len(address) < 5 or len(address) > 150:
         return False
-    if not ADDRESS_ALLOWED_REGEX.fullmatch(address):
-        return False
-    if not ADDRESS_PREFIX_REGEX.search(address):
-        return False
-    if not re.search(r"\d", address):
-        return False
-    return "#" in address or "-" in address
+    # Must contain at least one digit and one letter (typical for Colombian addresses)
+    has_digit = bool(re.search(r"\d", address))
+    has_letter = bool(re.search(r"[a-zA-ZáéíóúñÁÉÍÓÚÑ]", address))
+    return has_digit and has_letter
 
 
 def _redirect_by_role(rol: str | None):

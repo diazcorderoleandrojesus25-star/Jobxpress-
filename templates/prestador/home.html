@@ -1,34 +1,65 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JobXpress - Prestador</title>
-
-    <link rel="stylesheet" href="{% static 'css/prestador.css' %}">
     <link rel="stylesheet" href="{% static 'css/prestador-modern.css' %}">
-    <link href="https://cdn.jsdelivr.net/npm/lucide-icons@latest/font/lucide.css" rel="stylesheet">
 </head>
+
 <body class="prestador-modern">
 
-<header class="navbar">
-    <div class="logo">JobXpress</div>
-   <nav class="nav-links">
-      <a href="/prestador/home" class="activo">Inicio</a>
-      <a href="/prestador/servicioPrestador">Tu servicio</a>
-      <a href="/prestador/perfil">Tu Perfil</a>
-      <a href="/prestador/ganancias">Tus ganancias</a>
-      <a href="/prestador/valoraciones">Tus valoraciones</a>
-      <a href="/prestador/agenda">Mi agenda</a>
-      <a href="/prestador/dashboard">Dashboard</a>
+<!-- Hamburger toggle -->
+<button class="pm-hamburger" id="pmHamburger" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+</button>
+<div class="pm-nav-overlay" id="pmOverlay"></div>
 
-      <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-          Cerrar sesion
-      </a>
-      <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
-  </nav>
+<header class="navbar" id="pmSidebar">
+    <div class="logo">
+        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;">
+    </div>
+    <nav class="nav-links">
+        <a href="/prestador/home" class="active">Inicio</a>
+        <a href="/prestador/servicioPrestador">Tu servicio</a>
+        <a href="/prestador/perfil">Tu Perfil</a>
+        <a href="/prestador/ganancias">Tus ganancias</a>
+        <a href="/prestador/valoraciones">Tus valoraciones</a>
+        <a href="/prestador/agenda">Mi agenda</a>
+        <a href="/prestador/dashboard">Dashboard</a>
+
+        <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            Cerrar sesión
+        </a>
+        <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
+    </nav>
 </header>
+
+<script>
+(function(){
+    const btn=document.getElementById('pmHamburger'),
+          nav=document.getElementById('pmSidebar'),
+          ov=document.getElementById('pmOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
+</script>
 
 <main class="pm-shell">
     <section class="pm-hero">
@@ -65,7 +96,7 @@
 
         <article class="pm-card">
             <div class="pm-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M3 11h18"></path></svg></div>
-            <h3>Proximas citas</h3>
+            <h3>Próximas citas</h3>
             <div class="pm-stat">{{ proximas|length }}</div>
             <a class="pm-btn ghost" href="/prestador/agenda">Abrir agenda</a>
         </article>
@@ -87,10 +118,6 @@
         </ul>
     </section>
 </main>
-
-<footer class="footer">
-    <p>© 2025 JobXpress | Conectando profesionales con clientes</p>
-</footer>
 
 </body>
 </html>

@@ -1,131 +1,159 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     {% load static %}
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - JobXpress</title>
-  <link rel="stylesheet" href="{% static 'css/styledashprestador.css' %}">
-  <link rel="stylesheet" href="{% static 'css/prestador.css' %}">
-  <link rel="stylesheet" href="{% static 'css/prestador-modern.css' %}">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - JobXpress</title>
+    <link rel="stylesheet" href="{% static 'css/prestador-modern.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 
 <body class="prestador-modern">
 
-<header class="navbar">
-  <div class="logo">JobXpress</div>
+<!-- Hamburger toggle -->
+<button class="pm-hamburger" id="pmHamburger" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+</button>
+<div class="pm-nav-overlay" id="pmOverlay"></div>
 
-  <nav class="nav-links">
-      <a href="/prestador/home">Inicio</a>
-      <a href="/prestador/servicioPrestador">Tu servicio</a>
-      <a href="/prestador/perfil">Tu Perfil</a>
-      <a href="/prestador/ganancias">Tus ganancias</a>
-      <a href="/prestador/valoraciones">Tus valoraciones</a>
-      <a href="/prestador/agenda">Mi agenda</a>
-      <a href="/prestador/dashboard" class="activo">Dashboard</a>
+<header class="navbar" id="pmSidebar">
+    <div class="logo">
+        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;">
+    </div>
+    <nav class="nav-links">
+        <a href="/prestador/home">Inicio</a>
+        <a href="/prestador/servicioPrestador">Tu servicio</a>
+        <a href="/prestador/perfil">Tu Perfil</a>
+        <a href="/prestador/ganancias">Tus ganancias</a>
+        <a href="/prestador/valoraciones">Tus valoraciones</a>
+        <a href="/prestador/agenda">Mi agenda</a>
+        <a href="/prestador/dashboard" class="active">Dashboard</a>
 
-      <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-          Cerrar sesion
-      </a>
-      <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
-  </nav>
+        <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Cerrar sesión</a>
+        <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
+    </nav>
 </header>
+
+<script>
+(function(){
+    const btn=document.getElementById('pmHamburger'),
+          nav=document.getElementById('pmSidebar'),
+          ov=document.getElementById('pmOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
+</script>
 
 <main class="dashboard-container">
 
-  <section class="bienvenida">
-    <h1>
-      Hola, <span>{{ usuario.nombre|default:"Prestador" }}</span>
-    </h1>
-    <p>Resumen real de tu actividad y estado de solicitudes.</p>
-  </section>
+    <section class="bienvenida">
+        <h1>
+            Hola, <span>{{ usuario.nombre|default:"Prestador" }}</span>
+        </h1>
+        <p>Resumen real de tu actividad y estado de solicitudes.</p>
+    </section>
 
-  <section class="resumen-grid">
-      <div class="resumen-card">
-          <h3>Servicios activos</h3>
-          <p class="dato">{{ servicios_activos }} servicios publicados</p>
-      </div>
-
-      <div class="resumen-card">
-          <h3>Ganancias (total)</h3>
-          <p class="dato">$ {{ ganancias }} COP</p>
-      </div>
-
-      <div class="resumen-card">
-          <h3>Resenas promedio</h3>
-          <p class="dato">{{ promedio }} ★</p>
-      </div>
-
-      <div class="resumen-card">
-          <h3>Solicitudes</h3>
-          <p class="dato">{{ total_contrataciones }} totales</p>
-      </div>
-  </section>
-
-  <section class="graficos-grid">
-      <div class="grafico-card">
-          <h2>Estado de solicitudes</h2>
-          <p class="chart-note">Visualiza en un vistazo como se reparte tu carga de trabajo actual.</p>
-          <div class="chart-shell chart-shell-donut">
-              <canvas id="prestadorEstadosChart" class="dashboard-chart"></canvas>
-          </div>
-          <div class="kpi-list compact">
-              <div class="kpi"><span>Pendientes</span><strong>{{ pendientes }}</strong></div>
-              <div class="kpi"><span>Confirmadas</span><strong>{{ confirmadas }}</strong></div>
-              <div class="kpi"><span>Completadas</span><strong>{{ completadas }}</strong></div>
-              <div class="kpi"><span>Canceladas</span><strong>{{ canceladas }}</strong></div>
-          </div>
-      </div>
-
-      <div class="grafico-card">
-          <h2>Resumen de resenas</h2>
-          <p class="chart-note">Tus valoraciones reflejadas con una paleta suave y contrastada.</p>
-          <div class="chart-shell chart-shell-bars">
-              <canvas id="prestadorResenasChart" class="dashboard-chart"></canvas>
-          </div>
-          <div class="rating-summary">
-              <span class="pm-pill">Promedio {{ promedio }} ★</span>
-              <span class="pm-pill">{{ total_califs }} resenas</span>
-          </div>
-      </div>
-  </section>
-
-  <section class="comentarios-recientes">
-      <h2>Ultimas resenas</h2>
-      {% if ultimas %}
-        {% for r in ultimas %}
-        <div class="comentario">
-            <p><strong>{{ r.cliente }}</strong> — "{{ r.comentario }}"</p>
-            <span>{{ r.puntuacion }} ★</span>
+    <section class="resumen-grid">
+        <div class="resumen-card">
+            <h3>Servicios activos</h3>
+            <p class="dato">{{ servicios_activos }} servicios publicados</p>
         </div>
-        {% endfor %}
-      {% else %}
-        <div class="pm-empty"><span>💬</span>No tienes resenas aun.</div>
-      {% endif %}
-  </section>
 
-  <section class="agenda-proxima">
-      <h2>Proximas citas</h2>
-      <ul class="lista-citas">
-          {% if proximas %}
-            {% for c in proximas %}
-            <li><strong>{{ c.fecha }}</strong> — {{ c.servicio.nombre|default:"Servicio" }}</li>
+        <div class="resumen-card">
+            <h3>Ganancias (total)</h3>
+            <p class="dato">$ {{ ganancias }} COP</p>
+        </div>
+
+        <div class="resumen-card">
+            <h3>Reseñas promedio</h3>
+            <p class="dato">{{ promedio }} ★</p>
+        </div>
+
+        <div class="resumen-card">
+            <h3>Solicitudes</h3>
+            <p class="dato">{{ total_contrataciones }} totales</p>
+        </div>
+    </section>
+
+    <section class="graficos-grid">
+        <div class="grafico-card">
+            <h2>Estado de solicitudes</h2>
+            <p class="chart-note">Visualiza en un vistazo cómo se reparte tu carga de trabajo actual.</p>
+            <div class="chart-shell chart-shell-donut">
+                <canvas id="prestadorEstadosChart" class="dashboard-chart"></canvas>
+            </div>
+            <div class="kpi-list compact">
+                <div class="kpi"><span>Pendientes</span><strong>{{ pendientes }}</strong></div>
+                <div class="kpi"><span>Confirmadas</span><strong>{{ confirmadas }}</strong></div>
+                <div class="kpi"><span>Completadas</span><strong>{{ completadas }}</strong></div>
+                <div class="kpi"><span>Canceladas</span><strong>{{ canceladas }}</strong></div>
+            </div>
+        </div>
+
+        <div class="grafico-card">
+            <h2>Resumen de reseñas</h2>
+            <p class="chart-note">Tus valoraciones reflejadas con una paleta suave y contrastada.</p>
+            <div class="chart-shell chart-shell-bars">
+                <canvas id="prestadorResenasChart" class="dashboard-chart"></canvas>
+            </div>
+            <div class="rating-summary">
+                <span class="pm-pill">Promedio {{ promedio }} ★</span>
+                <span class="pm-pill">{{ total_califs }} reseñas</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="comentarios-recientes">
+        <h2>Últimas reseñas</h2>
+        {% if ultimas %}
+            {% for r in ultimas %}
+            <div class="comentario">
+                <p><strong>{{ r.cliente }}</strong> — "{{ r.comentario }}"</p>
+                <span>{{ r.puntuacion }} ★</span>
+            </div>
             {% endfor %}
-          {% else %}
-            <li class="pm-empty"><span>📅</span>No tienes citas programadas.</li>
-          {% endif %}
-      </ul>
-  </section>
+        {% else %}
+            <div class="pm-empty"><span>💬</span>No tienes reseñas aún.</div>
+        {% endif %}
+    </section>
 
-  <section class="notificaciones">
-      <h2>Consejos</h2>
-      <ul>
-          <li>Responde rapido las solicitudes para mejorar tu posicion.</li>
-          <li>Actualiza tu perfil para recibir mas clientes.</li>
-          <li>Ofrece precios competitivos en dias con baja demanda.</li>
-      </ul>
-  </section>
+    <section class="agenda-proxima">
+        <h2>Próximas citas</h2>
+        <ul class="lista-citas">
+            {% if proximas %}
+                {% for c in proximas %}
+                <li><strong>{{ c.fecha }}</strong> — {{ c.servicio.nombre|default:"Servicio" }}</li>
+                {% endfor %}
+            {% else %}
+                <li class="pm-empty"><span>📅</span>No tienes citas programadas.</li>
+            {% endif %}
+        </ul>
+    </section>
+
+    <section class="notificaciones">
+        <h2>Consejos</h2>
+        <ul>
+            <li>Responde rápido las solicitudes para mejorar tu posicionamiento.</li>
+            <li>Actualiza tu perfil para recibir más clientes.</li>
+            <li>Ofrece precios competitivos en días con baja demanda.</li>
+        </ul>
+    </section>
 
 </main>
 
@@ -154,21 +182,17 @@
   const promedio = JSON.parse(document.getElementById("prestador_promedio").textContent || "0");
   const totalCalifs = JSON.parse(document.getElementById("prestador_total_califs").textContent || "0");
 
-  const prestadorStyles = getComputedStyle(document.documentElement);
-  const pmDeep = prestadorStyles.getPropertyValue("--pm-deep").trim() || "#29435a";
-  const pmMid = prestadorStyles.getPropertyValue("--pm-mid").trim() || "#6f9c95";
-  const pmTint = prestadorStyles.getPropertyValue("--pm-tint").trim() || "#cfe0d6";
-  const pmPaper = prestadorStyles.getPropertyValue("--pm-paper").trim() || "#f3efe8";
-  const pmInk = prestadorStyles.getPropertyValue("--pm-ink").trim() || "#1f2a33";
+  const rootStyles = getComputedStyle(document.documentElement);
+  const pmDeep = rootStyles.getPropertyValue("--color4").trim() || "#29435a";
+  const pmMid = rootStyles.getPropertyValue("--color3").trim() || "#6f9c95";
+  const pmPaper = rootStyles.getPropertyValue("--color1").trim() || "#f3efe8";
+  const pmInk = rootStyles.getPropertyValue("--color5").trim() || "#1f2a33";
   const grid = "rgba(41, 67, 90, 0.10)";
 
   Chart.defaults.font.family = "'Sora', 'Segoe UI', sans-serif";
   Chart.defaults.color = "#52606d";
 
   const estadosCtx = document.getElementById("prestadorEstadosChart").getContext("2d");
-  const estadoGradient = estadosCtx.createLinearGradient(0, 0, 0, 260);
-  estadoGradient.addColorStop(0, "rgba(111, 156, 149, 0.95)");
-  estadoGradient.addColorStop(1, "rgba(41, 67, 90, 0.78)");
 
   new Chart(estadosCtx, {
     type: "doughnut",
@@ -186,30 +210,12 @@
       maintainAspectRatio: false,
       cutout: "66%",
       radius: "82%",
-      layout: {
-        padding: {
-          top: 6,
-          right: 8,
-          bottom: 6,
-          left: 8
-        }
-      },
       plugins: {
         legend: {
           position: "bottom",
-          labels: {
-            usePointStyle: true,
-            pointStyle: "circle",
-            boxWidth: 10,
-            padding: 18
-          }
+          labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 10, padding: 18 }
         },
-        tooltip: {
-          backgroundColor: pmInk,
-          titleColor: "#fff",
-          bodyColor: "#f8fafc",
-          padding: 12
-        }
+        tooltip: { backgroundColor: pmInk, titleColor: "#fff", bodyColor: "#f8fafc", padding: 12 }
       }
     }
   });
@@ -224,7 +230,7 @@
     data: {
       labels: ["5 estrellas", "4 estrellas", "3 estrellas", "2 estrellas", "1 estrella"],
       datasets: [{
-        label: "Resenas",
+        label: "Reseñas",
         data: [dist5, dist4, dist3, dist2, dist1],
         backgroundColor: barGradient,
         borderRadius: 12,
@@ -235,35 +241,14 @@
     options: {
       maintainAspectRatio: false,
       indexAxis: "y",
-      layout: {
-        padding: {
-          top: 6,
-          right: 8,
-          bottom: 0,
-          left: 4
-        }
-      },
       scales: {
-        x: {
-          beginAtZero: true,
-          grid: { color: grid },
-          ticks: {
-            color: "#52606d",
-            precision: 0
-          }
-        },
-        y: {
-          grid: { display: false },
-          ticks: { color: pmDeep }
-        }
+        x: { beginAtZero: true, grid: { color: grid }, ticks: { color: "#52606d", precision: 0 } },
+        y: { grid: { display: false }, ticks: { color: pmDeep } }
       },
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: pmInk,
-          titleColor: "#fff",
-          bodyColor: "#f8fafc",
-          padding: 12,
+          backgroundColor: pmInk, titleColor: "#fff", bodyColor: "#f8fafc", padding: 12,
           callbacks: {
             afterLabel: function(context) {
               if (!totalCalifs) return "Sin calificaciones";

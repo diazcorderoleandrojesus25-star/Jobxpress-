@@ -1,15 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Agenda - JobXpress</title>
-
-    <link rel="stylesheet" href="{% static 'css/styleagenda.css' %}">
-    <link rel="stylesheet" href="{% static 'css/prestador.css' %}">
     <link rel="stylesheet" href="{% static 'css/prestador-modern.css' %}">
-
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -17,24 +13,54 @@
 
 <body class="prestador-modern">
 
-<header class="navbar">
-    <div class="logo">JobXpress</div>
+<!-- Hamburger toggle -->
+<button class="pm-hamburger" id="pmHamburger" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+</button>
+<div class="pm-nav-overlay" id="pmOverlay"></div>
+
+<header class="navbar" id="pmSidebar">
+    <div class="logo">
+        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;">
+    </div>
     <nav class="nav-links">
         <a href="/prestador/home">Inicio</a>
         <a href="/prestador/servicioPrestador">Tu servicio</a>
         <a href="/prestador/perfil">Tu Perfil</a>
         <a href="/prestador/ganancias">Tus ganancias</a>
         <a href="/prestador/valoraciones">Tus valoraciones</a>
-        <a href="/prestador/agenda" class="activo">Mi agenda</a>
+        <a href="/prestador/agenda" class="active">Mi agenda</a>
         <a href="/prestador/dashboard">Dashboard</a>
 
-        <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            Cerrar sesion
-        </a>
-
+        <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Cerrar sesión</a>
         <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
     </nav>
 </header>
+
+<script>
+(function(){
+    const btn=document.getElementById('pmHamburger'),
+          nav=document.getElementById('pmSidebar'),
+          ov=document.getElementById('pmOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
+</script>
 
 <main class="contenedor-principal">
 
@@ -82,7 +108,7 @@ function renderSolicitudes(lista) {
             <h3>${s.servicio}</h3>
             <p><strong>Cliente:</strong> ${s.cliente}</p>
             <p><strong>Fecha:</strong> ${s.fecha || ''} ${s.hora || ''}</p>
-            <p><strong>Ubicacion:</strong> ${s.direccion || '-'}</p>
+            <p><strong>Ubicación:</strong> ${s.direccion || '-'}</p>
             <button class="btn-aceptar" onclick="aceptar(${s.id})">Aceptar</button>
             <button class="btn-rechazar" onclick="rechazar(${s.id})">Rechazar</button>
         `;
@@ -105,7 +131,7 @@ function renderAceptadas(lista) {
             <h3>${s.servicio}</h3>
             <p><strong>Cliente:</strong> ${s.cliente}</p>
             <p><strong>Fecha:</strong> ${s.fecha || ''} ${s.hora || ''}</p>
-            <p><strong>Ubicacion:</strong> ${s.direccion || '-'}</p>
+            <p><strong>Ubicación:</strong> ${s.direccion || '-'}</p>
             <button class="btn-aceptar" onclick="verDetalles(${s.id})">Ver detalles</button>
         `;
         cont.appendChild(card);
@@ -157,7 +183,7 @@ async function verDetalles(id) {
         html: `
             <p><strong>Cliente:</strong> ${s.cliente}</p>
             <p><strong>Fecha:</strong> ${s.fecha || ''} ${s.hora || ''}</p>
-            <p><strong>Ubicacion:</strong> ${s.direccion || '-'}</p>
+            <p><strong>Ubicación:</strong> ${s.direccion || '-'}</p>
             <p><strong>Monto:</strong> ${s.monto || '-'}</p>
             <p><strong>Detalles:</strong><br>${s.descripcion || '-'}</p>
         `,

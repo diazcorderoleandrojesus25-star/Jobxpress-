@@ -1,35 +1,64 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tu servicio - JobXpress</title>
-
-    <link rel="stylesheet" href="{% static 'css/prestador.css' %}">
     <link rel="stylesheet" href="{% static 'css/prestador-modern.css' %}">
-    <link href="https://cdn.jsdelivr.net/npm/lucide-icons@latest/font/lucide.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
+
 <body class="prestador-modern">
 
-<header class="navbar">
-    <div class="logo">JobXpress</div>
-    <nav class="nav-links">
-      <a href="/prestador/home">Inicio</a>
-      <a href="/prestador/servicioPrestador" class="activo">Tu servicio</a>
-      <a href="/prestador/perfil">Tu Perfil</a>
-      <a href="/prestador/ganancias">Tus ganancias</a>
-      <a href="/prestador/valoraciones">Tus valoraciones</a>
-      <a href="/prestador/agenda">Mi agenda</a>
-      <a href="/prestador/dashboard">Dashboard</a>
+<!-- Hamburger toggle -->
+<button class="pm-hamburger" id="pmHamburger" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+</button>
+<div class="pm-nav-overlay" id="pmOverlay"></div>
 
-      <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-          Cerrar sesion
-      </a>
-      <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
+<header class="navbar" id="pmSidebar">
+    <div class="logo">
+        <img class="logo-full" src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;">
+    </div>
+    <nav class="nav-links">
+        <a href="/prestador/home">Inicio</a>
+        <a href="/prestador/servicioPrestador" class="active">Tu servicio</a>
+        <a href="/prestador/perfil">Tu Perfil</a>
+        <a href="/prestador/ganancias">Tus ganancias</a>
+        <a href="/prestador/valoraciones">Tus valoraciones</a>
+        <a href="/prestador/agenda">Mi agenda</a>
+        <a href="/prestador/dashboard">Dashboard</a>
+
+        <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Cerrar sesión</a>
+        <form id="logout-form" action="/logout" method="POST" style="display:none;">{% csrf_token %}</form>
     </nav>
 </header>
+
+<script>
+(function(){
+    const btn=document.getElementById('pmHamburger'),
+          nav=document.getElementById('pmSidebar'),
+          ov=document.getElementById('pmOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
+</script>
 
 <main class="pm-shell">
     <section class="pm-hero">
@@ -55,18 +84,18 @@
                     <span class="pm-pill">Perfil profesional</span>
                     {% if prestador and prestador.dias_atencion %}<span class="pm-pill">{{ prestador.dias_atencion }}</span>{% endif %}
                     {% if prestador and prestador.horario_atencion %}<span class="pm-pill">{{ prestador.horario_atencion }}</span>{% endif %}
-                    <span class="pm-pill">{{ categorias_count }} categoria{% if categorias_count != 1 %}s{% endif %}</span>
+                    <span class="pm-pill">{{ categorias_count }} categoría{% if categorias_count != 1 %}s{% endif %}</span>
                 {% endif %}
             </div>
             <p id="textoServicio">{% if servicio %}{{ prestador.descripcion|default:servicio.descripcion }}{% else %}{{ prestador.descripcion|default:"Completa tu perfil profesional para mostrar tu especialidad, horarios y disponibilidad." }}{% endif %}</p>
             {% if servicio %}
-            <a href="#" id="btnEditarServicio" class="pm-btn primary">Editar informacion</a>
+            <a href="#" id="btnEditarServicio" class="pm-btn primary">Editar información</a>
             {% endif %}
         </article>
 
         <article class="pm-card">
             <div class="pm-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M8 12l-2 9 6-3 6 3-2-9"></path></svg></div>
-            <h3>Validacion de habilidades</h3>
+            <h3>Validación de habilidades</h3>
             <p>Experiencia: <strong>{{ prestador.experiencia|default:"Sin registro" }}</strong></p>
             <p>Certificado: <strong>{{ prestador.certificado_seguridad|default:"No cargado" }}</strong></p>
             <a href="#" id="btnSubirPDF" class="pm-btn ghost">Actualizar certificados</a>
@@ -74,32 +103,47 @@
 
         <article class="pm-card">
             <div class="pm-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg></div>
-            <h3>Desempeno y reputacion</h3>
-            <p>Valoracion promedio: <strong>{{ promedio }}/5</strong> ★</p>
-            <p>Categorias activas: <strong>{{ categorias_count }}</strong></p>
+            <h3>Desempeño y reputación</h3>
+            <p>Valoración promedio: <strong>{{ promedio }}/5</strong> ★</p>
+            <p>Categorías activas: <strong>{{ categorias_count }}</strong></p>
             <p>Contrataciones totales: <strong>{{ contrataciones_total }}</strong></p>
             <a href="/prestador/valoraciones" class="pm-btn ghost">Ver valoraciones</a>
         </article>
     </section>
 </main>
 
-<div class="pm-modal-backdrop" id="modalEditar">
-    <div class="pm-modal">
-        <h3>Editar descripcion del servicio</h3>
-        <textarea id="editDescripcion" rows="5"></textarea>
-        <input id="editPrecio" type="number" placeholder="Precio minimo" />
-        <input id="editPrecioMax" type="number" placeholder="Precio maximo" />
-        <a href="#" id="guardarServicio" class="pm-btn primary">Guardar</a>
-        <a href="#" class="pm-btn ghost" onclick="cerrarModal('modalEditar')">Cancelar</a>
+<div class="modal-fondo" id="modalEditar">
+    <div class="modal">
+        <h3>Editar descripción del servicio</h3>
+        <div class="form-grid">
+            <div class="is-full" style="grid-column: span 2;">
+                <label>Descripción</label>
+                <textarea id="editDescripcion" rows="5" style="width:100%; padding:0.7rem 1rem; border:1.5px solid var(--color2); border-radius:10px; font-family:'Sora',sans-serif;"></textarea>
+            </div>
+            <div>
+                <label>Precio mínimo</label>
+                <input id="editPrecio" type="number" style="width:100%; padding:0.7rem 1rem; border:1.5px solid var(--color2); border-radius:10px;">
+            </div>
+            <div>
+                <label>Precio máximo</label>
+                <input id="editPrecioMax" type="number" style="width:100%; padding:0.7rem 1rem; border:1.5px solid var(--color2); border-radius:10px;">
+            </div>
+        </div>
+        <div class="acciones">
+            <button type="button" id="guardarServicio" style="background:linear-gradient(135deg,var(--color3),var(--color4));color:white;border:none;border-radius:999px;padding:0.75rem 2rem;font-weight:600;cursor:pointer;">Guardar</button>
+            <button type="button" onclick="cerrarModal('modalEditar')" class="cerrar">Cancelar</button>
+        </div>
     </div>
 </div>
 
-<div class="pm-modal-backdrop" id="modalPDF">
-    <div class="pm-modal">
+<div class="modal-fondo" id="modalPDF">
+    <div class="modal">
         <h3>Subir certificado en PDF</h3>
-        <input type="file" id="archivoPDF" accept="application/pdf">
-        <a href="#" id="subirArchivo" class="pm-btn primary">Subir PDF</a>
-        <a href="#" class="pm-btn ghost" onclick="cerrarModal('modalPDF')">Cancelar</a>
+        <input type="file" id="archivoPDF" accept="application/pdf" style="margin:1rem 0;">
+        <div class="acciones">
+            <button type="button" id="subirArchivo" style="background:linear-gradient(135deg,var(--color3),var(--color4));color:white;border:none;border-radius:999px;padding:0.75rem 2rem;font-weight:600;cursor:pointer;">Subir PDF</button>
+            <button type="button" onclick="cerrarModal('modalPDF')" class="cerrar">Cancelar</button>
+        </div>
     </div>
 </div>
 
@@ -131,7 +175,7 @@
         const nuevoTexto = document.getElementById("editDescripcion").value.trim();
         const nuevoPrecio = document.getElementById("editPrecio").value.trim();
         if (nuevoTexto.length < 10) {
-            Swal.fire('La descripcion debe tener minimo 10 caracteres.','','warning');
+            Swal.fire('La descripción debe tener mínimo 10 caracteres.','','warning');
             return;
         }
         const form = new FormData();
@@ -152,7 +196,7 @@
         }
         const data = await resp.json();
         document.getElementById("textoServicio").innerText = data.descripcion;
-        Swal.fire('Guardado','Se actualizo tu servicio','success');
+        Swal.fire('Guardado','Se actualizó tu servicio','success');
         cerrarModal("modalEditar");
     });
 
@@ -172,7 +216,7 @@
             Swal.fire('El archivo debe ser PDF','','error');
             return;
         }
-        Swal.fire('Archivo subido','Se recibio tu certificado','success');
+        Swal.fire('Archivo subido','Se recibió tu certificado','success');
         cerrarModal("modalPDF");
     });
 </script>

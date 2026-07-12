@@ -1,148 +1,154 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     {% load static %}
-
-    <!-- Bootstrap (opcional) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
-    <!-- Bootstrap Icons (solo para el ojito) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesion | JobXpress</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <title>Iniciar Sesión</title>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&family=Sora:wght@400;500;600;700&display=swap");
+        :root{--color1:#f3efe8;--color2:#cfe0d6;--color3:#6f9c95;--color4:#29435a;--color5:#1f2a33;--radius:16px;--radius-pill:999px;--transition:0.3s cubic-bezier(0.4,0,0.2,1)}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:"Sora","Segoe UI",Tahoma,sans-serif;background:linear-gradient(135deg,rgba(41,67,90,0.75),rgba(111,156,149,0.65)),url("{% static 'images/fondo 2.jpg' %}");background-size:cover;background-position:center;background-repeat:no-repeat;color:var(--color5);min-height:100vh;display:flex;flex-direction:column}
+        a{text-decoration:none}
+        .site-header{background-color:rgba(41,67,90,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(37,51,66,0.15);position:sticky;top:0;z-index:100}
+        .site-header .navbar-brand{display:flex;align-items:center}
+        .site-header .brand-text{color:#fff;font-size:1.6rem;font-weight:700;font-family:"Newsreader","Sora",serif;letter-spacing:0.5px}
+        .site-header .ms-auto{display:flex;gap:10px}
+        .btn-outline-custom{color:var(--color1)!important;border:2px solid rgba(243,239,232,0.5);border-radius:var(--radius-pill);padding:0.55rem 1.3rem;font-weight:600;transition:all var(--transition);background:transparent}
+        .btn-outline-custom:hover{background-color:var(--color1);color:var(--color4)!important;transform:translateY(-2px)}
+        .btn-solid-custom{background-color:var(--color3);border-color:var(--color3);color:#fff!important;border-radius:var(--radius-pill);padding:0.55rem 1.3rem;font-weight:600;transition:all var(--transition);border:2px solid transparent}
+        .btn-solid-custom:hover{background-color:var(--color4);border-color:var(--color4);transform:translateY(-2px);color:#fff!important}
+        .login-wrapper{flex:1;display:flex;min-height:calc(100vh - 72px)}
+        .login-left{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 30px}
+        .login-right{flex:1.3;display:flex;align-items:center;justify-content:center;padding:40px 30px}
+        .brand-display{text-align:center;animation:fadeSlide 1s ease-out}
+        .brand-display img{width:400px;max-width:85%;height:auto;filter:brightness(0) invert(1)}
+        .login-card{background:rgba(243,239,232,0.95);border-radius:24px;padding:3rem 3.2rem;width:100%;max-width:520px;box-shadow:0 18px 40px rgba(31,42,51,0.28);border:1px solid rgba(111,156,149,0.25);animation:fadeSlide 0.9s ease-out}
+        .login-card h2{text-align:center;color:var(--color4);font-family:"Newsreader","Sora",serif;font-weight:700;font-size:2rem;margin-bottom:0.4rem}
+        .welcome-text{text-align:center;color:var(--color3);font-size:0.92rem;font-weight:500;margin-bottom:1.5rem}
+        label{display:block;margin-bottom:0.4rem;color:var(--color4);font-weight:600;font-size:0.9rem}
+        .form-control{width:100%;padding:0.6rem 0.9rem;border:1.5px solid var(--color2);border-radius:10px;outline:none;transition:all var(--transition);background-color:rgba(255,255,255,0.7);font-size:0.9rem;color:var(--color5)}
+        .form-control:focus{border-color:var(--color3);box-shadow:0 0 8px rgba(111,156,149,0.3)}
+        .input-group{position:relative;display:block;width:100%;overflow:hidden}
+        .input-group .form-control{width:100%;padding-right:2.4rem}
+        .input-group-text{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--color1);border:1px solid var(--color2);padding:3px 5px;border-radius:8px;display:flex;align-items:center;z-index:2;cursor:pointer}
+        .input-group-text:hover{background:var(--color2)}
+        .input-group-text i{color:var(--color4);font-size:0.9rem}
+        .field-group{margin-bottom:1rem}
+        .forgot-link{text-align:right;margin-top:4px;margin-bottom:1rem}
+        .forgot-link a{color:var(--color4);font-size:0.85rem;font-weight:500;transition:color var(--transition)}
+        .forgot-link a:hover{color:var(--color3)}
+        .btn-login{width:100%;background:linear-gradient(135deg,var(--color3),var(--color4));color:white;border:none;padding:0.75rem;border-radius:var(--radius-pill);font-size:1rem;font-weight:600;cursor:pointer;transition:all var(--transition);box-shadow:0 8px 18px rgba(41,67,90,0.25)}
+        .btn-login:hover{background:linear-gradient(135deg,var(--color4),var(--color3));transform:translateY(-2px);box-shadow:0 10px 22px rgba(41,67,90,0.35);color:#fff}
+        .btn-login:active{transform:scale(0.97)}
+        .register-link{text-align:center;margin-top:1.2rem;font-size:0.9rem}
+        .register-link a{color:var(--color4);font-weight:600;transition:color var(--transition)}
+        .register-link a:hover{color:var(--color3)}
+        .alert{border-radius:10px;padding:0.7rem 0.9rem;margin-bottom:0.8rem;font-size:0.85rem}
+        .alert-danger{background-color:rgba(255,230,230,0.9);color:#b00000;border:1px solid #ffb2b2}
+        .alert-success{background-color:rgba(207,224,214,0.85);color:#1f4d3a;border:1px solid #9fc7b6}
+        @keyframes fadeSlide{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+        @media(max-width:992px){.login-left{display:none}.login-right{padding:30px 20px}}
+        @media(max-width:576px){.login-card{padding:2rem 1.5rem}.login-card h2{font-size:1.4rem}}
+    </style>
 </head>
+<body>
 
-<body class="bg-light">
-
-<div class="container mt-5">
-    <div class="login-logo">
-        <img src="{% static 'images/logo_sidebar_blue.png' %}?v=2" alt="JobXpress Logo">
-    </div>
-
-
-    <h2 class="text-center mb-4">Iniciar Sesión</h2>
-{% if request.GET.error == "inactive" %}
-    <div class="alert alert-danger">Tu usuario esta inactivo. Contacta al administrador.</div>
-    {% endif %}
-
-    <!-- Mensaje de registro exitoso -->
-    {% if 'registro_ok' in request.GET %}
-    <div class="alert alert-success text-center">
-        Registro exitoso. Ahora puedes iniciar sesión.
-    </div>
-    {% endif %}
-
-    <!-- Mensaje de error al iniciar sesión -->
-    {% if 'error' in request.GET and request.GET.error != "inactive" %}
-    <div class="alert alert-danger text-center">
-        Credenciales incorrectas.
-    </div>
-    {% endif %}
-
-    <!-- ðŸŸ¢ LOGIN REAL: Spring Security usa /login -->
-    <form method="POST" action="/login" autocomplete="off" novalidate>
-
-        <div class="mb-3">
-            <label for="email" class="form-label">Email:</label>
-            <input id="email" type="email" name="username" class="form-control" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg container">
+        <a class="navbar-brand" href="/"><span class="brand-text">JobXpress</span></a>
+        <div class="ms-auto">
+            <a href="/login" class="btn btn-outline-custom">Entrar</a>
+            <a href="/registro" class="btn btn-solid-custom">Registrarse</a>
         </div>
+    </nav>
+</header>
 
-        <!-- CONTRASENA (UNICO BLOQUE MODIFICADO) -->
-        <div class="mb-3">
-            <label for="password" class="form-label">Contraseña:</label>
-            <div class="input-group">
-                <input id="password" type="password" name="password" class="form-control" autocomplete="new-password" required>
-                <span class="input-group-text" style="cursor: pointer;" onclick="togglePassword()">
-                    <i id="eyeIcon" class="bi bi-eye"></i>
-                </span>
+<div class="login-wrapper">
+    <div class="login-left">
+        <div class="brand-display">
+            <img src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress">
+        </div>
+    </div>
+    <div class="login-right">
+        <div class="login-card">
+            <h2>Iniciar Sesion</h2>
+            <p class="welcome-text">Bienvenido de vuelta a JobXpress!</p>
+
+            {% if request.GET.error == "inactive" %}
+            <div class="alert alert-danger">Tu usuario esta inactivo. Contacta al administrador.</div>
+            {% endif %}
+
+            {% if 'registro_ok' in request.GET %}
+            <div class="alert alert-success text-center">Registro exitoso. Ahora puedes iniciar sesion.</div>
+            {% endif %}
+
+            {% if 'error' in request.GET and request.GET.error != "inactive" %}
+            <div class="alert alert-danger text-center">Credenciales incorrectas.</div>
+            {% endif %}
+
+            {% if 'tokenInvalid' in request.GET %}
+            <div class="alert alert-danger text-center">El enlace de recuperacion no es valido o expiro.</div>
+            {% endif %}
+
+            {% if 'resetOk' in request.GET %}
+            <div class="alert alert-success text-center">Contrasena actualizada. Ya puedes iniciar sesion.</div>
+            {% endif %}
+
+            <form method="POST" action="/login" autocomplete="off" novalidate>
+                {% csrf_token %}
+                <div class="field-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="username" class="form-control" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                </div>
+                <div class="field-group">
+                    <label for="password">Contrasena</label>
+                    <div class="input-group">
+                        <input id="password" type="password" name="password" class="form-control" autocomplete="new-password" required>
+                        <span class="input-group-text" onclick="togglePassword()">
+                            <i id="eyeIcon" class="bi bi-eye"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="forgot-link"><a href="/forgot">Olvidaste tu contrasena?</a></div>
+                <button type="submit" class="btn-login">Ingresar</button>
+            </form>
+
+            <div class="register-link">
+                <p>No tienes cuenta? <a href="/registro">Registrate</a></p>
             </div>
         </div>
-
-        <!-- ðŸ”¥ NUEVO: enlace a recuperar contraseña -->
-        <div class="text-end mb-2">
-            <a href="/forgot" style="font-size: 0.9rem;">¿Olvidaste tu contraseña?</a>
-        </div>
-
-        <button type="submit" class="btn-primary">Ingresar</button>
-    </form>
-
-    <div class="mt-3 text-center">
-        ¿No tienes cuenta?
-        <a href="/registro">Regístrate</a>
     </div>
-
 </div>
 
-<!-- Script del ojito (sin tocar nada más) -->
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById("password");
-        const eyeIcon = document.getElementById("eyeIcon");
-
-        if (passwordInput.type === "password") {
-            passwordInput.type = "text";
-            eyeIcon.classList.replace("bi-eye", "bi-eye-slash");
-        } else {
-            passwordInput.type = "password";
-            eyeIcon.classList.replace("bi-eye-slash", "bi-eye");
-        }
-    }
-
-    function clearLoginFields() {
-        const emailInput = document.getElementById("email");
-        const passwordInput = document.getElementById("password");
-
-        if (emailInput) {
-            emailInput.value = "";
-        }
-        if (passwordInput) {
-            passwordInput.value = "";
-            passwordInput.type = "password";
-        }
-    }
-
-    window.addEventListener("pageshow", function (event) {
-        if (event.persisted) {
-            clearLoginFields();
-            return;
-        }
-
-        const navigation = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-        if (navigation && navigation.type === "back_forward") {
-            clearLoginFields();
-        }
-    });
+function togglePassword(){
+    const p=document.getElementById("password"),e=document.getElementById("eyeIcon");
+    if(p.type==="password"){p.type="text";e.classList.replace("bi-eye","bi-eye-slash")}
+    else{p.type="password";e.classList.replace("bi-eye-slash","bi-eye")}
+}
+function clearLoginFields(){
+    const emailInput=document.getElementById("email"),passwordInput=document.getElementById("password");
+    if(emailInput)emailInput.value="";
+    if(passwordInput){passwordInput.value="";passwordInput.type="password"}
+}
+window.addEventListener("pageshow",function(event){
+    if(event.persisted){clearLoginFields();return}
+    const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+    if(nav&&nav.type==="back_forward")clearLoginFields();
+});
 </script>
-
 
 {% if 'error' in request.GET and request.GET.error != "inactive" %}
-<script>
-Swal.fire({
-  icon: 'error',
-  title: 'Credenciales incorrectas',
-  text: 'El email o la contraseña no son válidos.'
-});
-</script>
+<script>Swal.fire({icon:'error',title:'Credenciales incorrectas',text:'El email o la contrasena no son validos.'});</script>
 {% endif %}
-
 {% if 'registro_ok' in request.GET %}
-<script>
-Swal.fire({
-  icon: 'success',
-  title: 'Registro exitoso',
-  text: 'Ahora puedes iniciar sesión.'
-});
-</script>
+<script>Swal.fire({icon:'success',title:'Registro exitoso',text:'Ahora puedes iniciar sesion.'});</script>
 {% endif %}
 
 </body>
 </html>
-
-
-
-
-
-

@@ -1,287 +1,525 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     {% load static %}
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
-    <title>Registro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | JobXpress</title>
 
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- SweetAlert -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <!-- Bootstrap Icons (solo para el ojito) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <!-- Flatpickr (time picker) -->
+    <!-- Flatpickr -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
     <style>
+        @import url("https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&family=Sora:wght@400;500;600;700&display=swap");
+
+        :root {
+            --color1: #f3efe8;
+            --color2: #cfe0d6;
+            --color3: #6f9c95;
+            --color4: #29435a;
+            --color5: #1f2a33;
+            --radius: 16px;
+            --radius-pill: 999px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Sora", "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, rgba(41, 67, 90, 0.75), rgba(111, 156, 149, 0.65)), url("{% static 'images/fondo 2.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: var(--color5);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a { text-decoration: none; }
+
+        /* ===== HEADER ===== */
+        .site-header {
+            background-color: rgba(41, 67, 90, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(37, 51, 66, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .site-header .navbar-brand { display: flex; align-items: center; gap: 0; }
+        .site-header .brand-text { color: #fff; font-size: 1.6rem; font-weight: 700; font-family: "Newsreader", "Sora", serif; letter-spacing: 0.5px; }
+        .site-header .ms-auto { display: flex; gap: 10px; }
+
+        .btn-outline-custom {
+            color: var(--color1) !important;
+            border: 2px solid rgba(243, 239, 232, 0.5);
+            border-radius: var(--radius-pill);
+            padding: 0.55rem 1.3rem;
+            font-weight: 600;
+            transition: all var(--transition);
+            background: transparent;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: var(--color1);
+            color: var(--color4) !important;
+            transform: translateY(-2px);
+        }
+
+        .btn-solid-custom {
+            background-color: var(--color3);
+            border-color: var(--color3);
+            color: #fff !important;
+            border-radius: var(--radius-pill);
+            padding: 0.55rem 1.3rem;
+            font-weight: 600;
+            transition: all var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .btn-solid-custom:hover {
+            background-color: var(--color4);
+            border-color: var(--color4);
+            transform: translateY(-2px);
+            color: #fff !important;
+        }
+
+        /* ===== SPLIT LAYOUT ===== */
+        .register-wrapper {
+            flex: 1;
+            display: flex;
+            min-height: calc(100vh - 72px);
+        }
+
+        .register-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 30px;
+        }
+
+        .register-right {
+            flex: 1.3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 30px;
+        }
+
+        .brand-display {
+            text-align: center;
+            animation: fadeSlide 1s ease-out;
+        }
+
+        .brand-display img {
+            width: 400px;
+            max-width: 85%;
+            height: auto;
+            filter: brightness(0) invert(1);
+        }
+
+        /* ===== CARD ===== */
+        .register-card {
+            background: rgba(243, 239, 232, 0.95);
+            border-radius: 24px;
+            padding: 2.5rem 2.8rem;
+            width: 100%;
+            max-width: 580px;
+            box-shadow: 0 18px 40px rgba(31, 42, 51, 0.28);
+            border: 1px solid rgba(111, 156, 149, 0.25);
+            animation: fadeSlide 0.9s ease-out;
+        }
+
+        /* ===== TITULO ===== */
+        .register-card h2 {
+            text-align: center;
+            color: var(--color4);
+            font-family: "Newsreader", "Sora", serif;
+            font-weight: 700;
+            font-size: 1.7rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .welcome-text {
+            text-align: center;
+            color: var(--color3);
+            font-size: 0.92rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ===== GRID ===== */
         .grid-2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.9rem;
+            gap: 0.75rem;
         }
 
-        .full {
-            grid-column: span 2;
+        .full { grid-column: span 2; }
+
+        /* ===== LABELS & INPUTS ===== */
+        label {
+            display: block;
+            margin-bottom: 0.35rem;
+            color: var(--color4);
+            font-weight: 600;
+            font-size: 0.85rem;
         }
 
-        .btn-primary {
-            margin-top: 1.5rem !important;
+        .form-control {
+            width: 100%;
+            padding: 0.55rem 0.8rem;
+            border: 1.5px solid var(--color2);
+            border-radius: 10px;
+            outline: none;
+            transition: all var(--transition);
+            background-color: rgba(255, 255, 255, 0.7);
+            font-size: 0.88rem;
+            color: var(--color5);
         }
 
-        /* Ajuste solo para registro */
-        .container {
-            max-width: 620px;
+        .form-control:focus {
+            border-color: var(--color3);
+            box-shadow: 0 0 8px rgba(111, 156, 149, 0.3);
         }
 
+        select.form-control { appearance: auto; }
+
+        /* ===== INPUT GROUP ===== */
+        .input-group {
+            position: relative;
+            display: block;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .input-group .form-control { width: 100%; padding-right: 2.4rem; }
+
+        .input-group-text {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--color1);
+            border: 1px solid var(--color2);
+            padding: 3px 5px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        .input-group-text:hover { background: var(--color2); }
+        .input-group-text i { color: var(--color4); font-size: 0.9rem; }
+
+        /* ===== PASSWORD HINT ===== */
+        .password-hint {
+            margin-top: 4px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--color2);
+            color: var(--color5);
+            font-size: 0.78rem;
+        }
+
+        .password-hint ul {
+            margin: 4px 0 0 16px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .password-hint li {
+            margin-bottom: 2px;
+            padding-left: 6px;
+        }
+
+        .password-hint li::before {
+            content: "○";
+            color: #ccc;
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+
+        .password-hint li.valid { color: #2d6b4a; font-weight: 600; }
+        .password-hint li.valid::before { content: "✓"; color: #2d6b4a; }
+
+        /* ===== BUTTON ===== */
+        .btn-register {
+            width: 100%;
+            background: linear-gradient(135deg, var(--color3), var(--color4));
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.2rem;
+            transition: all var(--transition);
+            box-shadow: 0 8px 18px rgba(41, 67, 90, 0.25);
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, var(--color4), var(--color3));
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(41, 67, 90, 0.35);
+            color: #fff;
+        }
+
+        .btn-register:active { transform: scale(0.97); }
+
+        /* ===== LINK ===== */
+        .login-link {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .login-link a {
+            color: var(--color4);
+            font-weight: 600;
+            transition: color var(--transition);
+        }
+
+        .login-link a:hover { color: var(--color3); }
+
+        /* ===== ALERTS ===== */
+        .alert { border-radius: 10px; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; font-size: 0.85rem; }
+        .alert-danger { background-color: rgba(255, 230, 230, 0.9); color: #b00000; border: 1px solid #ffb2b2; }
+
+        /* ===== PRESTADOR FIELDS ===== */
         .dias-wrap {
-            display:flex;
-            gap:8px;
-            flex-wrap:wrap;
-            padding:8px 10px;
-            border:1px solid #d6e5ff;
-            border-radius:10px;
-            background:#f7fbff;
-        }
-        .dia-chip {
-            display:flex;
-            align-items:center;
-            gap:6px;
-            background:#e9f2ff;
-            border:1px solid #cfe0ff;
-            padding:6px 10px;
-            border-radius:999px;
-            font-size:0.85rem;
-            color:#1f3b7a;
-            cursor:pointer;
-        }
-        .dia-chip input {
-            accent-color:#2d6cdf;
-        }
-        .horario-wrap {
-            display:flex;
-            gap:10px;
-            align-items:center;
-            background:#f7fbff;
-            border:1px solid #d6e5ff;
-            border-radius:12px;
-            padding:10px;
-            flex-wrap:wrap;
-        }
-        .time-field{
-            display:flex;
-            flex-direction:column;
-            gap:4px;
-            flex:1 1 140px;
-            min-width:140px;
-        }
-        .time-label{
-            font-size:0.78rem;
-            color:#3a5a96;
-            font-weight:600;
-        }
-        .horario-wrap input[type="text"]{
-            background:#ffffff;
-            border:1px solid #cfe0ff;
-            border-radius:10px;
-            padding:9px 10px;
-            box-shadow:inset 0 1px 2px rgba(0,0,0,0.04);
-        }
-        .horario-wrap input[type="text"]:focus{
-            outline:none;
-            border-color:#2d6cdf;
-            box-shadow:0 0 0 2px rgba(45,108,223,0.15);
+            display: flex; gap: 6px; flex-wrap: wrap;
+            padding: 6px 8px; border: 1px solid var(--color2);
+            border-radius: 10px; background: rgba(255, 255, 255, 0.6);
         }
 
-        /* Ajuste de colores para prestador (misma paleta del login/registro) */
-        .dias-wrap {
-            border: 1px solid #cfe0d6;
-            background: #f3efe8;
-        }
         .dia-chip {
-            background: #cfe0d6;
-            border: 1px solid #8da4a3;
-            color: #1f2a33;
+            display: flex; align-items: center; gap: 5px;
+            background: var(--color2); border: 1px solid #8da4a3;
+            padding: 4px 8px; border-radius: 999px;
+            font-size: 0.8rem; color: var(--color5); cursor: pointer;
         }
-        .dia-chip input {
-            accent-color: #6f9c95;
-        }
+
+        .dia-chip input { accent-color: var(--color3); }
+
         .horario-wrap {
-            background: #f3efe8;
-            border: 1px solid #cfe0d6;
+            display: flex; gap: 8px; align-items: center;
+            background: rgba(255, 255, 255, 0.6); border: 1px solid var(--color2);
+            border-radius: 12px; padding: 8px; flex-wrap: wrap;
         }
-        .time-label {
-            color: #29435a;
-        }
+
+        .time-field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 120px; min-width: 120px; }
+        .time-label { font-size: 0.75rem; color: var(--color4); font-weight: 600; }
+
         .horario-wrap input[type="text"] {
-            background: #f3efe8;
-            border: 1px solid #cfe0d6;
+            background: #fff; border: 1px solid var(--color2);
+            border-radius: 8px; padding: 7px 8px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
         }
+
         .horario-wrap input[type="text"]:focus {
-            border-color: #6f9c95;
+            outline: none; border-color: var(--color3);
             box-shadow: 0 0 0 2px rgba(111, 156, 149, 0.2);
+        }
+
+        textarea.form-control { resize: vertical; }
+
+        /* ===== ANIMATION ===== */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .register-left { display: none; }
+            .register-right { padding: 30px 20px; }
+        }
+
+        @media (max-width: 576px) {
+            .register-card { padding: 1.8rem 1.5rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .full { grid-column: span 1; }
+            .register-card h2 { font-size: 1.4rem; }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+<!-- ===== HEADER ===== -->
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg container">
+        <a class="navbar-brand" href="/">
+            <span class="brand-text">JobXpress</span>
+        </a>
+        <div class="ms-auto">
+            <a href="/login" class="btn btn-outline-custom">Entrar</a>
+            <a href="/registro" class="btn btn-solid-custom">Registrarse</a>
+        </div>
+    </nav>
+</header>
 
-    <div class="login-logo">
-        <img src="{% static 'images/logo_sidebar_blue.png' %}?v=2" alt="JobXpress Logo">
+<!-- ===== SPLIT LAYOUT ===== -->
+<div class="register-wrapper">
+
+    <!-- LEFT: Logo -->
+    <div class="register-left">
+        <div class="brand-display">
+            <img src="{% static 'images/logo_sidebar_blue.png' %}" alt="JobXpress">
+        </div>
     </div>
 
-    <h2>Registro</h2>
-    <p class="welcome-text">¡Crea tu cuenta y forma parte de JobXpress!</p>
+    <!-- RIGHT: Form -->
+    <div class="register-right">
+        <div class="register-card">
 
-    <!-- Errores backend -->
-    {% if error %}
-    <div class="alert alert-danger">
-        <p>{{ error }}</p>
-    </div>
-    {% endif %}
+            <h2>Registro</h2>
+            <p class="welcome-text">¡Crea tu cuenta y forma parte de JobXpress!</p>
 
-    <form id="registroForm" method="POST" action="/registro">
-
-        <div class="grid-2">
-
-            <!-- Nombre -->
-            <div>
-                <label>Nombre</label>
-                <input type="text" name="nombre" class="form-control" required>
+            {% if error %}
+            <div class="alert alert-danger">
+                <p>{{ error }}</p>
             </div>
+            {% endif %}
 
-            <!-- Apellido -->
-            <div>
-                <label>Apellido</label>
-                <input type="text" name="apellido" class="form-control" required>
-            </div>
+            <form id="registroForm" method="POST" action="/registro">
+                {% csrf_token %}
+                <div class="grid-2">
 
-            <!-- Teléfono -->
-            <div>
-                <label>Teléfono</label>
-                <input type="text" name="telefono" class="form-control" required>
-            </div>
-
-            <!-- Email -->
-            <div>
-                <label>Email</label>
-                <input type="email" name="email" class="form-control" required>
-            </div>
-
-            <!-- Contraseña (MODIFICADO SOLO AQUI) -->
-            <div>
-                <label>Contraseña</label>
-                <div class="input-group">
-                    <input id="pass1" type="password" name="contrasena" class="form-control" required>
-                    <span class="input-group-text" style="cursor:pointer" onclick="togglePass('pass1','eye1')">
-                        <i id="eye1" class="bi bi-eye"></i>
-                    </span>
-                </div>
-            </div>
-
-
-            <!-- Confirmar Contraseña (MODIFICADO SOLO AQUI) -->
-            <div>
-                <label>Confirmar Contraseña</label>
-                <div class="input-group">
-                    <input id="pass2" type="password" name="contrasena_confirmation" class="form-control" required>
-                    <span class="input-group-text" style="cursor:pointer" onclick="togglePass('pass2','eye2')">
-                        <i id="eye2" class="bi bi-eye"></i>
-                    </span>
-                </div>
-            </div>
-
-            <div class="password-hint full" id="passwordHint">
-                Requisitos de contraseña:
-                <ul>
-                    <li id="req-length">Mínimo 6 caracteres</li>
-                    <li id="req-letter">Al menos una letra</li>
-                    <li id="req-number">Al menos un número</li>
-                </ul>
-            </div>
-
-            <!-- Dirección -->
-            <div>
-                <label>Dirección</label>
-                <input type="text" name="direccion" class="form-control" required>
-            </div>
-
-            <!-- Rol -->
-            <div>
-                <label>Rol</label>
-                <select name="id_rol" id="rol_select" class="form-control" required>
-                    <option value="2">Cliente</option>
-                    <option value="3">Prestador</option>
-                    
-                </select>
-            </div>
-
-
-            <!-- Servicio (solo prestador) -->
-            <div id="servicio_block" class="full" style="display:none;">
-                <label>Servicio</label>
-                <select name="servicio_id" id="servicio_id" class="form-control">
-                    <option value="">Selecciona un servicio</option>
-                    {% for s in servicios %}
-                    <option value="{{ s.id_servicio }}">{{ s.nombre }}{% if s.categoria %} - {{ s.categoria.nombre }}{% endif %}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div id="prestador_detalle_block" class="full" style="display:none;">
-                <label>Días de atención</label>
-                <div class="dias-wrap">
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Lun"> Lun</label>
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Mar"> Mar</label>
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Mié"> Mié</label>
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Jue"> Jue</label>
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Vie"> Vie</label>
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Sáb"> Sáb</label>
-                    <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Dom"> Dom</label>
-                </div>
-                <label style="margin-top:8px;">Horario de atención</label>
-                <div class="horario-wrap">
-                    <div class="time-field">
-                        <span class="time-label">Desde</span>
-                        <input type="text" name="prestador_hora_inicio" id="prestador_hora_inicio" class="timepicker" placeholder="07:00 a. m.">
+                    <div>
+                        <label>Nombre</label>
+                        <input type="text" name="nombre" class="form-control" required>
                     </div>
-                    <div class="time-field">
-                        <span class="time-label">Hasta</span>
-                        <input type="text" name="prestador_hora_fin" id="prestador_hora_fin" class="timepicker" placeholder="05:00 p. m.">
+
+                    <div>
+                        <label>Apellido</label>
+                        <input type="text" name="apellido" class="form-control" required>
                     </div>
+
+                    <div>
+                        <label>Teléfono</label>
+                        <input type="text" name="telefono" class="form-control" required>
+                    </div>
+
+                    <div>
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+
+                    <div>
+                        <label>Contraseña</label>
+                        <div class="input-group">
+                            <input id="pass1" type="password" name="contrasena" class="form-control" required>
+                            <span class="input-group-text" onclick="togglePass('pass1','eye1')">
+                                <i id="eye1" class="bi bi-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label>Confirmar Contraseña</label>
+                        <div class="input-group">
+                            <input id="pass2" type="password" name="contrasena_confirmation" class="form-control" required>
+                            <span class="input-group-text" onclick="togglePass('pass2','eye2')">
+                                <i id="eye2" class="bi bi-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="password-hint full" id="passwordHint">
+                        Requisitos de contraseña:
+                        <ul>
+                            <li id="req-length">Mínimo 6 caracteres</li>
+                            <li id="req-letter">Al menos una mayúscula</li>
+                            <li id="req-number">Al menos un número</li>
+                            <li id="req-symbol">Al menos un símbolo (!@#$%&*)</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <label>Dirección</label>
+                        <input type="text" name="direccion" class="form-control" required>
+                    </div>
+
+                    <div>
+                        <label>Rol</label>
+                        <select name="id_rol" id="rol_select" class="form-control" required>
+                            <option value="2">Cliente</option>
+                            <option value="3">Prestador</option>
+                        </select>
+                    </div>
+
+                    <div id="servicio_block" class="full" style="display:none;">
+                        <label>Servicio</label>
+                        <select name="servicio_id" id="servicio_id" class="form-control">
+                            <option value="">Selecciona un servicio</option>
+                            {% for s in servicios %}
+                            <option value="{{ s.id_servicio }}">{{ s.nombre }}{% if s.categoria %} - {{ s.categoria.nombre }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="prestador_detalle_block" class="full" style="display:none;">
+                        <label>Días de atención</label>
+                        <div class="dias-wrap">
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Lun"> Lun</label>
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Mar"> Mar</label>
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Mié"> Mié</label>
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Jue"> Jue</label>
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Vie"> Vie</label>
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Sáb"> Sáb</label>
+                            <label class="dia-chip"><input type="checkbox" name="prestador_dias" value="Dom"> Dom</label>
+                        </div>
+                        <label style="margin-top:6px;">Horario de atención</label>
+                        <div class="horario-wrap">
+                            <div class="time-field">
+                                <span class="time-label">Desde</span>
+                                <input type="text" name="prestador_hora_inicio" id="prestador_hora_inicio" class="timepicker" placeholder="07:00 a. m.">
+                            </div>
+                            <div class="time-field">
+                                <span class="time-label">Hasta</span>
+                                <input type="text" name="prestador_hora_fin" id="prestador_hora_fin" class="timepicker" placeholder="05:00 p. m.">
+                            </div>
+                        </div>
+                        <label style="margin-top:6px;">Descripción de lo que haces</label>
+                        <textarea name="prestador_descripcion" id="prestador_descripcion" class="form-control" rows="2" placeholder="Ej: Reparaciones, instalaciones y mantenimiento."></textarea>
+                    </div>
+
                 </div>
-                <label style="margin-top:8px;">Descripción de lo que haces</label>
-                <textarea name="prestador_descripcion" id="prestador_descripcion" class="form-control" rows="3" placeholder="Ej: Reparaciones, instalaciones y mantenimiento."></textarea>
+
+                <button type="button" class="btn-register" onclick="enviarRegistro()">Registrarme</button>
+            </form>
+
+            <div class="login-link">
+                <p>¿Ya tienes cuenta? <a href="/login">Inicia sesión aquí</a></p>
             </div>
 
         </div>
-
-        <button type="button" class="btn-primary" onclick="enviarRegistro()">Registrarme</button>
-
-    </form>
-
-    <div class="mt-3 text-center">
-        <p>¿Ya tienes cuenta?
-            <a href="/login">Inicia sesión aquí</a>
-        </p>
     </div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-// Flatpickr (selector de hora)
+// Flatpickr
 if (window.flatpickr) {
-    flatpickr(".timepicker", {
-        enableTime: true,
-        noCalendar: true,
-        dateFormat: "h:i K",
-        time_24hr: false
-    });
+    flatpickr(".timepicker", { enableTime: true, noCalendar: true, dateFormat: "h:i K", time_24hr: false });
 }
 
+// Toggle servicio block
 function toggleServicioBlock() {
     const rol = document.getElementById("rol_select");
     const block = document.getElementById("servicio_block");
@@ -296,11 +534,10 @@ function toggleServicioBlock() {
         const sel = document.getElementById("servicio_id");
         if (sel) sel.value = "";
         if (blockDetalle) {
-            const d = document.querySelectorAll("input[name='prestador_dias']");
+            document.querySelectorAll("input[name='prestador_dias']").forEach(cb => cb.checked = false);
             const h1 = document.getElementById("prestador_hora_inicio");
             const h2 = document.getElementById("prestador_hora_fin");
             const desc = document.getElementById("prestador_descripcion");
-            if (d) d.forEach(cb => cb.checked = false);
             if (h1) h1.value = "";
             if (h2) h2.value = "";
             if (desc) desc.value = "";
@@ -310,12 +547,45 @@ function toggleServicioBlock() {
 
 window.addEventListener("DOMContentLoaded", toggleServicioBlock);
 const rolSelect = document.getElementById("rol_select");
-if (rolSelect) {
-    rolSelect.addEventListener("change", toggleServicioBlock);
+if (rolSelect) rolSelect.addEventListener("change", toggleServicioBlock);
+
+// Toggle password visibility
+function togglePass(inputId, eyeId) {
+    const input = document.getElementById(inputId);
+    const eye = document.getElementById(eyeId);
+    if (input.type === "password") {
+        input.type = "text";
+        eye.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+        input.type = "password";
+        eye.classList.replace("bi-eye-slash", "bi-eye");
+    }
 }
 
-function enviarRegistro() {
+// Password requirements check
+function actualizarRequisitos() {
+    const passInput = document.getElementById("pass1");
+    if (!passInput) return;
+    const v = passInput.value || "";
+    const reqLength = document.getElementById("req-length");
+    const reqLetter = document.getElementById("req-letter");
+    const reqNumber = document.getElementById("req-number");
+    const reqSymbol = document.getElementById("req-symbol");
 
+    if (reqLength) reqLength.classList.toggle("valid", v.length >= 6);
+    if (reqLetter) reqLetter.classList.toggle("valid", /[A-ZÁÉÍÓÚÑñ]/.test(v));
+    if (reqNumber) reqNumber.classList.toggle("valid", /\d/.test(v));
+    if (reqSymbol) reqSymbol.classList.toggle("valid", /[@$!%*?&#]/.test(v));
+}
+
+const pass1 = document.getElementById("pass1");
+if (pass1) {
+    pass1.addEventListener("input", actualizarRequisitos);
+    actualizarRequisitos();
+}
+
+// Submit registration
+function enviarRegistro() {
     const form = document.getElementById("registroForm");
     guardarBorradorRegistro(form);
 
@@ -333,53 +603,43 @@ function enviarRegistro() {
     const prestadorHorarioFin = form.prestador_hora_fin ? form.prestador_hora_fin.value.trim() : "";
     const prestadorDescripcion = form.prestador_descripcion ? form.prestador_descripcion.value.trim() : "";
 
-    // Validar campos vacíos
     if (!nombre || !apellido || !telefono || !email || !pass || !confirm || !direccion || !rol) {
-        Swal.fire({
-            title: "Campos incompletos",
-            text: "Por favor completa todos los campos del formulario.",
-            icon: "warning"
-        });
+        Swal.fire({ title: "Campos incompletos", text: "Por favor completa todos los campos del formulario.", icon: "warning" });
         return;
     }
 
-    // Validar teléfono
     if (!/^[0-9]{7,15}$/.test(telefono)) {
-        Swal.fire({
-            title: "Teléfono inválido",
-            text: "El número de teléfono debe contener solo números (7 a 15 dígitos).",
-            icon: "error"
-        });
+        Swal.fire({ title: "Teléfono inválido", text: "El número de teléfono debe contener solo números (7 a 15 dígitos).", icon: "error" });
         return;
     }
 
-    // Validar email básico
     if (!/^\S+@\S+\.\S+$/.test(email)) {
-        Swal.fire({
-            title: "Correo inválido",
-            text: "Ingresa un correo electrónico válido.",
-            icon: "error"
-        });
+        Swal.fire({ title: "Correo inválido", text: "Ingresa un correo electrónico válido.", icon: "error" });
         return;
     }
 
-    // Validar longitud contraseña
     if (pass.length < 6) {
-        Swal.fire({
-            title: "Contraseña muy corta",
-            text: "La contraseña debe tener al menos 6 caracteres.",
-            icon: "warning"
-        });
+        Swal.fire({ title: "Contraseña muy corta", text: "La contraseña debe tener al menos 6 caracteres.", icon: "warning" });
         return;
     }
 
-    // Validar coincidencia de contraseñas
+    if (!/[A-ZÁÉÍÓÚÑñ]/.test(pass)) {
+        Swal.fire({ title: "Contraseña inválida", text: "La contraseña debe contener al menos una mayúscula.", icon: "warning" });
+        return;
+    }
+
+    if (!/\d/.test(pass)) {
+        Swal.fire({ title: "Contraseña inválida", text: "La contraseña debe contener al menos un número.", icon: "warning" });
+        return;
+    }
+
+    if (!/[@$!%*?&#]/.test(pass)) {
+        Swal.fire({ title: "Contraseña inválida", text: "La contraseña debe contener al menos un símbolo (!@#$%&*).", icon: "warning" });
+        return;
+    }
+
     if (pass !== confirm) {
-        Swal.fire({
-            title: "Error",
-            text: "Las contraseñas no coinciden",
-            icon: "error"
-        });
+        Swal.fire({ title: "Error", text: "Las contraseñas no coinciden", icon: "error" });
         return;
     }
 
@@ -389,51 +649,25 @@ function enviarRegistro() {
             return;
         }
         if (!diasSeleccionados.length || !prestadorHorarioInicio || !prestadorHorarioFin || !prestadorDescripcion) {
-            Swal.fire({
-                title: "Datos del prestador incompletos",
-                text: "Completa días, horario y descripción.",
-                icon: "warning"
-            });
+            Swal.fire({ title: "Datos del prestador incompletos", text: "Completa días, horario y descripción.", icon: "warning" });
             return;
         }
     }
 
-    // Confirmación final
     Swal.fire({
         title: "Confirmar registro",
         text: "¿Deseas crear la cuenta?",
         icon: "question",
         showCancelButton: true,
-        confirmButtonColor: "#248f8d",
+        confirmButtonColor: "#6f9c95",
         confirmButtonText: "Sí, registrarme",
         cancelButtonText: "Cancelar"
     }).then((result) => {
-        if (result.isConfirmed) {
-            form.submit();
-        }
+        if (result.isConfirmed) form.submit();
     });
 }
 
-function actualizarRequisitos() {
-    const passInput = document.getElementById("pass1");
-    if (!passInput) return;
-    const valor = passInput.value || "";
-    const reqLength = document.getElementById("req-length");
-    const reqLetter = document.getElementById("req-letter");
-    const reqNumber = document.getElementById("req-number");
-
-    if (reqLength) reqLength.classList.toggle("valid", valor.length >= 6);
-    if (reqLetter) reqLetter.classList.toggle("valid", /[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(valor));
-    if (reqNumber) reqNumber.classList.toggle("valid", /\d/.test(valor));
-}
-
-const pass1 = document.getElementById("pass1");
-if (pass1) {
-    pass1.addEventListener("input", actualizarRequisitos);
-    actualizarRequisitos();
-}
-
-/* Guardar/recuperar borrador del registro */
+// Draft localStorage
 const DRAFT_KEY = "jobxpress_registro_draft_v1";
 
 function guardarBorradorRegistro(form) {
@@ -452,10 +686,6 @@ function guardarBorradorRegistro(form) {
         descripcion: form.prestador_descripcion?.value || ""
     };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
-}
-
-function limpiarBorradorRegistro() {
-    localStorage.removeItem(DRAFT_KEY);
 }
 
 function aplicarBorradorRegistro(form, data) {
@@ -483,36 +713,13 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!form) return;
     const raw = localStorage.getItem(DRAFT_KEY);
     if (raw) {
-        try {
-            const data = JSON.parse(raw);
-            aplicarBorradorRegistro(form, data);
-        } catch (e) {
-            // si el storage se corrompe, lo limpiamos
-            localStorage.removeItem(DRAFT_KEY);
-        }
+        try { aplicarBorradorRegistro(form, JSON.parse(raw)); }
+        catch (e) { localStorage.removeItem(DRAFT_KEY); }
     }
     form.addEventListener("input", () => guardarBorradorRegistro(form));
     form.addEventListener("change", () => guardarBorradorRegistro(form));
 });
-
-
-/* Script del ojito */
-function togglePass(inputId, eyeId) {
-    const input = document.getElementById(inputId);
-    const eye = document.getElementById(eyeId);
-
-    if (input.type === "password") {
-        input.type = "text";
-        eye.classList.replace("bi-eye", "bi-eye-slash");
-    } else {
-        input.type = "password";
-        eye.classList.replace("bi-eye-slash", "bi-eye");
-    }
-}
 </script>
-
 
 </body>
 </html>
-
-

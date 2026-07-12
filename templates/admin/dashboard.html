@@ -10,8 +10,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body class="admin-modern">
-<header class="navbar">
-    <div class="logo">JobXpress</div>
+<!-- Hamburger toggle -->
+<button class="admin-hamburger" id="adminHamburger" aria-label="Abrir menu">
+    <span></span><span></span><span></span>
+</button>
+<div class="admin-nav-overlay" id="adminOverlay"></div>
+
+<header class="navbar" id="adminSidebar">
+    <div class="logo"><img class="logo-full" src="{% static "images/logo_sidebar_blue.png" %}" alt="JobXpress" style="height:50px; width:auto; max-width:100%; object-fit:contain;"></div>
     <nav class="nav-links">
         <a href="/admin/dashboard" class="active">Dashboard</a>
         <a href="/admin/usuarios/lista">Usuarios</a>
@@ -137,6 +143,31 @@ new Chart(document.getElementById('chartEstados'), {
     }
   }
 });
+</script>
+
+<script>
+(function(){
+    const btn=document.getElementById('adminHamburger'),
+          nav=document.getElementById('adminSidebar'),
+          ov=document.getElementById('adminOverlay'),
+          body=document.body;
+    const mq=window.matchMedia('(max-width: 900px)');
+    function isMobile(){return mq.matches;}
+    function closeSidebar(){btn.classList.remove('is-open');nav.classList.remove('is-open');ov.classList.remove('is-visible');}
+    function toggle(){
+        if(isMobile()){
+            btn.classList.toggle('is-open');
+            nav.classList.toggle('is-open');
+            ov.classList.toggle('is-visible');
+        } else {
+            nav.classList.toggle('is-hidden');
+            body.classList.toggle('navbar-collapsed');
+        }
+    }
+    btn.addEventListener('click',toggle);
+    ov.addEventListener('click',closeSidebar);
+    mq.addEventListener('change',closeSidebar);
+})();
 </script>
 </body>
 </html>
